@@ -40,3 +40,17 @@ export interface IOrderResponse {
     id: string;
     total: number;
 }
+
+export type TCardData = Pick<IProduct, 'title' | 'price'>;
+export type TCatalogCardData = TCardData & Pick<IProduct, 'image' | 'category'>;
+export type TPreviewAction = 'buy' | 'remove' | 'unavailable';
+export type TPreviewCardData = TCatalogCardData & Pick<IProduct, 'description'> & { action: TPreviewAction };
+export type TBasketCardData = TCardData & { index: number };
+
+export interface IFormState {
+    errors: string;
+    valid: boolean;
+}
+
+export type TOrderFormData = IFormState & Pick<IBuyer, 'payment' | 'address'>;
+export type TContactsFormData = IFormState & Pick<IBuyer, 'email' | 'phone'>;
