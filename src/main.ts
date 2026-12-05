@@ -1,5 +1,6 @@
 import './scss/styles.scss';
 import { Api } from './components/base/Api';
+import { EventEmitter } from './components/base/Events';
 import { WebLarekApi } from './components/WebLarekApi';
 import { API_URL } from './utils/constants';
 import { Buyer } from './components/models/Buyer';
@@ -7,7 +8,8 @@ import { Cart } from './components/models/Cart';
 import { Catalog } from './components/models/Catalog';
 import { apiProducts } from './utils/data';
 
-const catalog = new Catalog();
+const events = new EventEmitter();
+const catalog = new Catalog(events);
 const [firstItem, secondItem, noPriceItem, itemOutsideCart] = apiProducts.items;
 
 console.log('[Catalog] Пустой список:', catalog.getItems());
@@ -45,7 +47,7 @@ catalog.setItems([]);
 console.log('[Catalog] Список после очистки:', catalog.getItems());
 console.log('[Catalog] Выбор после очистки списка:', catalog.getSelectedItem()?.title);
 
-const cart = new Cart();
+const cart = new Cart(events);
 const zeroPriceItem = { ...secondItem, price: 0 };
 
 function logCart(label: string): void {
@@ -86,7 +88,7 @@ console.log('[Cart] Товар после удаления:', cart.hasItem(first
 cart.clear();
 logCart('После очистки:');
 
-const buyer = new Buyer();
+const buyer = new Buyer(events);
 console.log('[Buyer] Начальные данные:', buyer.getData());
 console.log('[Buyer] Ошибки пустой модели:', buyer.validate());
 

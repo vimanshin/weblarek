@@ -1,7 +1,13 @@
 import type { IBuyer, TBuyerErrors } from '../../types';
+import type { IEvents } from '../base/Events';
 
 export class Buyer {
     private data: IBuyer = this.createInitialData();
+    private readonly events: IEvents;
+
+    constructor(events: IEvents) {
+        this.events = events;
+    }
 
     private createInitialData(): IBuyer {
         return {
@@ -13,18 +19,20 @@ export class Buyer {
     }
 
     saveData(data: Partial<IBuyer>): void {
-        if (data.payment !== undefined) {
-            this.data.payment = data.payment;
+        const {
+            payment = this.data.payment,
+            email = this.data.email,
+            phone = this.data.phone,
+            address = this.data.address,
+        } = data;
+
+        if (payment === this.data.payment && email === this.data.email &&
+            phone === this.data.phone && address === this.data.address) {
+            return;
         }
-        if (data.email !== undefined) {
-            this.data.email = data.email;
-        }
-        if (data.phone !== undefined) {
-            this.data.phone = data.phone;
-        }
-        if (data.address !== undefined) {
-            this.data.address = data.address;
-        }
+
+        this.data = { payment, email, phone, address };
+        this.events.emit('buyer:data-changed');
     }
 
     getData(): IBuyer {
@@ -32,7 +40,7 @@ export class Buyer {
     }
 
     clear(): void {
-        this.data = this.createInitialData();
+        this.saveData(this.createInitialData());
     }
 
     validate(): TBuyerErrors {

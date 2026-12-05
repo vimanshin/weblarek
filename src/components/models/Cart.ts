@@ -1,7 +1,13 @@
 import type { IProduct } from '../../types';
+import type { IEvents } from '../base/Events';
 
 export class Cart {
     private items: IProduct[] = [];
+    private readonly events: IEvents;
+
+    constructor(events: IEvents) {
+        this.events = events;
+    }
 
     getItems(): IProduct[] {
         return [...this.items];
@@ -17,14 +23,26 @@ export class Cart {
         }
 
         this.items.push(item);
+        this.events.emit('cart:items-changed');
     }
 
     removeItem(id: string): void {
-        this.items = this.items.filter((item) => item.id !== id);
+        const remaining = this.items.filter((item) => item.id !== id);
+        if (remaining.length === this.items.length) {
+            return;
+        }
+
+        this.items = remaining;
+        this.events.emit('cart:items-changed');
     }
 
     clear(): void {
+        if (this.items.length === 0) {
+            return;
+        }
+
         this.items = [];
+        this.events.emit('cart:items-changed');
     }
 
     getCount(): number {
