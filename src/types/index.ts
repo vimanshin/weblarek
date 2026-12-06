@@ -14,6 +14,8 @@ export interface IProduct {
     price: number | null;
 }
 
+export type ProductId = Pick<IProduct, 'id'>;
+
 export type TPayment = 'card' | 'cash';
 
 export interface IBuyer {
