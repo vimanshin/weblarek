@@ -305,7 +305,7 @@ VITE_API_ORIGIN=https://larek.ffapi.ru
 из корзины к адресу меняется содержимое, а фон и крестик остаются прежними.
 
 - **Конструктор и поля:** `constructor(container: HTMLElement, events: IEvents)`;
-  конструктор находит `.modal__content` и добавляет в него `status: HTMLDivElement` для сообщения
+  `contentElement: HTMLElement` хранит ссылку на `.modal__content`. В него конструктор добавляет `status: HTMLDivElement` для сообщения
   и `controls: HTMLFieldSetElement` для текущего экрана. Поле `closeButton: HTMLButtonElement`
   хранит кнопку закрытия вне `fieldset`.
 - **Сеттеры:** `content: HTMLElement` заменяет только содержимое `controls`, сохраняя узел статуса и крестик.

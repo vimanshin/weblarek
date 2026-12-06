@@ -27,12 +27,12 @@ export class Cart {
     }
 
     removeItem(id: string): void {
-        const remaining = this.items.filter((item) => item.id !== id);
-        if (remaining.length === this.items.length) {
+        const remainingItems = this.items.filter((item) => item.id !== id);
+        if (remainingItems.length === this.items.length) {
             return;
         }
 
-        this.items = remaining;
+        this.items = remainingItems;
         this.events.emit('cart:items-changed');
     }
 

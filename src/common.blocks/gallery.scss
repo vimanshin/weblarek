@@ -4,6 +4,8 @@
 .gallery {
   @include mixins.container;
   @include mixins.grid(600px, 24px);
+  width: calc(100% - 2rem);
+  padding: clamp(2rem, 5vw, 4rem) 0;
 
   &__item {
     border: none;

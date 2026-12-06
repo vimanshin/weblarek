@@ -45,6 +45,8 @@
 
   &__image {
     height: 390px;
+    max-width: 100%;
+    object-fit: contain;
     aspect-ratio: 1;
     margin: 3.75rem;
     align-self: center;
@@ -84,5 +86,29 @@
   &__action {
   }
   &__price {
+  }
+
+  @include mixins.large-screen {
+    &__price, &__text { font-size: 1.5rem; line-height: 1.75rem; }
+
+    &_full {
+      padding: 0;
+      gap: $defaultPadding;
+
+      .card__image { width: 452px; height: 453px; margin: 0; }
+      .card__column { max-width: 614px; height: 453px; }
+      .card__title { font-size: 3rem; line-height: 3.5rem; }
+      .card__button { min-width: 249px; }
+    }
+  }
+
+  @media (max-width: 44em) {
+    &_full { flex-direction: column; align-items: stretch; gap: 0.5rem; padding: 0; }
+    &_full .card__image { height: min(22vh, 180px); margin: 0; }
+    &__column { height: auto; }
+    &__row { flex-wrap: wrap; gap: 0.5rem; }
+    &__title { font-size: 1.5rem; }
+    &_compact { flex-wrap: wrap; gap: 0.5rem; }
+    &_compact .basket__item-delete { margin-left: auto; }
   }
 }

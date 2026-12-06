@@ -25,6 +25,10 @@
     border-radius: 3rem;
     box-sizing: border-box;
     position: relative;
+
+    @include mixins.large-screen {
+      padding-block: min(96px, 9vh);
+    }
   }
 
   &__content {
@@ -49,6 +53,14 @@
     right: calc(#{$defaultPadding} / 2);
     @include mixins.icon(2rem, 'close');
     @include mixins.link(white, $hover);
+
+    @include mixins.large-screen {
+      top: $defaultPadding;
+      right: $defaultPadding;
+      height: 62px;
+      width: 62px;
+      font-size: 62px;
+    }
   }
 
   &__footer {
@@ -66,5 +78,11 @@
     &_error {
       color: $error;
     }
+  }
+
+  @media (max-height: 44em), (max-width: 44em) {
+    &__container { padding: 2.5rem 1rem 1rem; }
+    &__actions { flex-wrap: wrap; gap: 0.5rem 1rem; }
+    &__close { top: 0.4rem; right: 0.5rem; }
   }
 }

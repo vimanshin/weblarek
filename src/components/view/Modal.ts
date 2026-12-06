@@ -3,17 +3,18 @@ import type { IEvents } from '../base/Events';
 import { ensureElement } from '../../utils/utils';
 
 export class Modal extends Component<{ content: HTMLElement }> {
+    private readonly contentElement: HTMLElement;
     private readonly controls = document.createElement('fieldset');
     private readonly status = document.createElement('div');
     private readonly closeButton: HTMLButtonElement;
 
     constructor(container: HTMLElement, events: IEvents) {
         super(container);
-        const content = ensureElement('.modal__content', container);
+        this.contentElement = ensureElement('.modal__content', container);
         // Fieldset блокирует и кнопки нового экрана, но не крестик снаружи.
         this.controls.style.display = 'contents';
         this.status.setAttribute('role', 'status');
-        content.append(this.status, this.controls);
+        this.contentElement.append(this.status, this.controls);
         this.closeButton = ensureElement<HTMLButtonElement>('.modal__close', container);
 
         this.closeButton.addEventListener('click', () => events.emit('modal:close'));

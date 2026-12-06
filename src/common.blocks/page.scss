@@ -1,5 +1,9 @@
 @use "variables" as *;
 
+html {
+  scrollbar-gutter: stable both-edges;
+}
+
 html, body.page {
 	height: 100%;
 	font-family: $font;
