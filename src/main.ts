@@ -5,6 +5,7 @@ import { WebLarekApi } from './components/WebLarekApi';
 import { Buyer } from './components/models/Buyer';
 import { Cart } from './components/models/Cart';
 import { Catalog } from './components/models/Catalog';
+import { OrderSubmission } from './components/models/OrderSubmission';
 import { Basket } from './components/view/Basket';
 import { BasketCard } from './components/view/BasketCard';
 import { CatalogCard } from './components/view/CatalogCard';
@@ -15,7 +16,7 @@ import { Modal } from './components/view/Modal';
 import { OrderForm } from './components/view/OrderForm';
 import { OrderSuccess } from './components/view/OrderSuccess';
 import { PreviewCard } from './components/view/PreviewCard';
-import type { IBuyer, IOrderRequest, ProductId } from './types';
+import type { IBuyer, IOrderRequest, ProductId, TBuyerErrors } from './types';
 import { API_URL, CDN_URL } from './utils/constants';
 import { cloneTemplate, ensureElement } from './utils/utils';
 
@@ -23,7 +24,9 @@ const events = new EventEmitter();
 const buyer = new Buyer(events);
 const cart = new Cart(events);
 const catalog = new Catalog(events);
-const webLarekApi = new WebLarekApi(new Api(API_URL));
+const submission = new OrderSubmission(events);
+const api = new Api(API_URL);
+const webLarekApi = new WebLarekApi(api);
 
 const orderForm = new OrderForm(cloneTemplate<HTMLFormElement>('#order'), events);
 const contactsForm = new ContactsForm(cloneTemplate<HTMLFormElement>('#contacts'), events);
@@ -31,6 +34,8 @@ const header = new Header(ensureElement('.header'), events);
 const basket = new Basket(cloneTemplate('#basket'), events);
 const modal = new Modal(ensureElement('#modal-container'), events);
 const gallery = new Gallery(ensureElement('.gallery'));
+const preview = new PreviewCard(cloneTemplate('#card-preview'), events);
+const success = new OrderSuccess(cloneTemplate('#success'), events);
 
 events.on('catalog:items-changed', () => {
     const cards = catalog.getItems().map(({ id, title, price, category, image }) => {
@@ -46,6 +51,7 @@ function openModal(content: HTMLElement): void {
 }
 
 events.on('modal:close', () => modal.close());
+events.on('success:close', () => modal.close());
 
 events.on<ProductId>('product:select', ({ id }) => {
     const item = catalog.getItemById(id);
@@ -56,29 +62,22 @@ events.on('catalog:selection-changed', () => {
     const item = catalog.getSelectedItem();
     if (!item) return;
     const { id, title, price, category, image, description } = item;
-    const action = price === null ? 'unavailable' : cart.hasItem(id) ? 'remove' : 'buy';
-    const preview = new PreviewCard(cloneTemplate('#card-preview'), () => {
-        if (action === 'remove') events.emit('preview:remove', { id });
-        if (action === 'buy') events.emit('preview:buy', { id });
-    });
-    openModal(preview.render({ title, price, category, image: CDN_URL + image, description, action }));
+    const buttonText = price === null ? 'Недоступно' : cart.hasItem(id) ? 'Удалить из корзины' : 'Купить';
+    openModal(preview.render({
+        title, price, category, image: CDN_URL + image, description, buttonText, buttonDisabled: price === null,
+    }));
 });
 
-events.on<ProductId>('preview:buy', ({ id }) => {
-    const item = catalog.getItemById(id);
-    if (submitting || !item || item.price === null) return;
-    cart.addItem(item);
-    modal.close();
-});
-
-events.on<ProductId>('preview:remove', ({ id }) => {
-    if (submitting) return;
-    cart.removeItem(id);
+events.on('preview:action', () => {
+    const item = catalog.getSelectedItem();
+    if (submission.isPending() || !item || item.price === null) return;
+    if (cart.hasItem(item.id)) cart.removeItem(item.id);
+    else cart.addItem(item);
     modal.close();
 });
 
 events.on<ProductId>('basket:remove', ({ id }) => {
-    if (!submitting) cart.removeItem(id);
+    if (!submission.isPending()) cart.removeItem(id);
 });
 
 function renderCart(): void {
@@ -86,24 +85,26 @@ function renderCart(): void {
         const card = new BasketCard(cloneTemplate('#card-basket'), () => events.emit('basket:remove', { id }));
         return card.render({ title, price, index: index + 1 });
     });
-    header.render({ counter: cart.getCount() });
-    basket.render({ items: rows, total: cart.getTotal() });
+    const count = cart.getCount();
+    header.render({ counter: count });
+    basket.render({ items: rows, total: cart.getTotal(), checkoutDisabled: count === 0 });
 }
 
 events.on('cart:items-changed', renderCart);
 renderCart();
 events.on('basket:open', () => openModal(basket.render()));
 
-const success = new OrderSuccess(cloneTemplate('#success'), events);
-let submitting = false;
-let submitError = '';
-
-function setSubmitting(value: boolean): void {
-    submitting = value;
-    const message = value ? 'Заказ отправляется…' : '';
-    modal.pendingMessage = message;
-    header.status = message;
+function contactsErrors(errors: TBuyerErrors): string {
+    return [errors.email, errors.phone, submission.getError()].filter(Boolean).join('. ');
 }
+
+events.on('submission:changed', () => {
+    const locked = submission.isPending();
+    const message = locked ? 'Заказ отправляется…' : '';
+    modal.render({ pendingMessage: message, locked });
+    header.render({ status: message });
+    contactsForm.render({ errors: contactsErrors(buyer.validate()) });
+});
 
 function renderForms(): void {
     const { payment, address, email, phone } = buyer.getData();
@@ -115,32 +116,32 @@ function renderForms(): void {
     });
     contactsForm.render({
         email, phone,
-        errors: [errors.email, errors.phone, submitError].filter(Boolean).join('. '),
+        errors: contactsErrors(errors),
         valid: !errors.email && !errors.phone,
     });
 }
 
 events.on<Partial<IBuyer>>('buyer:change', (field) => {
-    if (!submitting) buyer.saveData(field);
+    if (!submission.isPending()) buyer.saveData(field);
 });
 events.on('buyer:data-changed', () => {
-    submitError = '';
+    submission.clearError();
     renderForms();
 });
 events.on('order:start', () => {
-    if (submitting || cart.getCount() === 0) return;
+    if (submission.isPending() || cart.getCount() === 0) return;
     renderForms();
     openModal(orderForm.render());
 });
 events.on('order:next', () => {
     const errors = buyer.validate();
-    if (submitting || errors.payment || errors.address || cart.getCount() === 0) return;
+    if (submission.isPending() || errors.payment || errors.address || cart.getCount() === 0) return;
     renderForms();
     openModal(contactsForm.render());
 });
 
 events.on('order:submit', async () => {
-    if (submitting) return;
+    if (submission.isPending()) return;
     const data = buyer.getData();
     if (data.payment === null || Object.keys(buyer.validate()).length || !cart.getCount()) return;
 
@@ -150,21 +151,16 @@ events.on('order:submit', async () => {
         items: cart.getItems().map(({ id }) => id),
         total: cart.getTotal(),
     };
-    submitError = '';
-    contactsForm.errors = '';
-    setSubmitting(true);
+    submission.start();
     try {
         const response = await webLarekApi.submitOrder(order);
+        submission.finish();
         cart.clear();
         buyer.clear();
         openModal(success.render({ total: response.total }));
     } catch (error) {
         const reason = typeof error === 'string' ? `: ${error}` : '';
-        submitError = `Не удалось оформить заказ${reason}. Попробуйте ещё раз.`;
-        contactsForm.errors = submitError;
-        openModal(contactsForm.render());
-    } finally {
-        setSubmitting(false);
+        submission.finish(`Не удалось оформить заказ${reason}. Попробуйте ещё раз.`);
     }
 });
 

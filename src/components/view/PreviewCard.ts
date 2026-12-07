@@ -1,13 +1,8 @@
 import { Card } from './Card';
 import { setCategory } from './setCategory';
-import type { TPreviewAction, TPreviewCardData } from '../../types';
+import type { TPreviewCardData } from '../../types';
+import type { IEvents } from '../base/Events';
 import { ensureElement } from '../../utils/utils';
-
-const actionLabels = {
-    buy: 'Купить',
-    remove: 'Удалить из корзины',
-    unavailable: 'Недоступно',
-};
 
 export class PreviewCard extends Card<TPreviewCardData> {
     private readonly imageElement: HTMLImageElement;
@@ -15,13 +10,13 @@ export class PreviewCard extends Card<TPreviewCardData> {
     private readonly descriptionElement: HTMLElement;
     private readonly actionButton: HTMLButtonElement;
 
-    constructor(container: HTMLElement, onClick: () => void) {
+    constructor(container: HTMLElement, protected readonly events: IEvents) {
         super(container);
         this.imageElement = ensureElement<HTMLImageElement>('.card__image', container);
         this.categoryElement = ensureElement('.card__category', container);
         this.descriptionElement = ensureElement('.card__text', container);
         this.actionButton = ensureElement<HTMLButtonElement>('.card__button', container);
-        this.actionButton.addEventListener('click', onClick);
+        this.actionButton.addEventListener('click', () => this.events.emit('preview:action'));
     }
 
     set image(url: string) {
@@ -36,8 +31,11 @@ export class PreviewCard extends Card<TPreviewCardData> {
         this.descriptionElement.textContent = value;
     }
 
-    set action(value: TPreviewAction) {
-        this.actionButton.textContent = actionLabels[value];
-        this.actionButton.disabled = value === 'unavailable';
+    set buttonText(value: string) {
+        this.actionButton.textContent = value;
+    }
+
+    set buttonDisabled(value: boolean) {
+        this.actionButton.disabled = value;
     }
 }

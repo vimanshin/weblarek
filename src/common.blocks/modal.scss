@@ -35,6 +35,10 @@
     flex-grow: 1;
   }
 
+  &__controls {
+    display: contents;
+  }
+
   &__title {
     margin: 0;
     font-size: 1.5rem;

@@ -14,9 +14,9 @@ export class OrderForm extends Form<TOrderFormData> {
         this.cashButton = ensureElement<HTMLButtonElement>('button[name="cash"]', container);
         this.addressInput = ensureElement<HTMLInputElement>('input[name="address"]', container);
 
-        this.cardButton.addEventListener('click', () => events.emit('buyer:change', { payment: 'card' }));
-        this.cashButton.addEventListener('click', () => events.emit('buyer:change', { payment: 'cash' }));
-        this.addressInput.addEventListener('input', () => events.emit('buyer:change', { address: this.addressInput.value }));
+        this.cardButton.addEventListener('click', () => this.events.emit('buyer:change', { payment: 'card' }));
+        this.cashButton.addEventListener('click', () => this.events.emit('buyer:change', { payment: 'cash' }));
+        this.addressInput.addEventListener('input', () => this.events.emit('buyer:change', { address: this.addressInput.value }));
     }
 
     set payment(value: IBuyer['payment']) {

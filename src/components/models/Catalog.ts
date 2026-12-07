@@ -11,7 +11,7 @@ export class Catalog {
     }
 
     setItems(items: IProduct[]): void {
-        this.items = items;
+        this.items = [...items];
         this.events.emit('catalog:items-changed');
     }
 

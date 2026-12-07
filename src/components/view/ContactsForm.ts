@@ -12,8 +12,8 @@ export class ContactsForm extends Form<TContactsFormData> {
         this.emailInput = ensureElement<HTMLInputElement>('input[name="email"]', container);
         this.phoneInput = ensureElement<HTMLInputElement>('input[name="phone"]', container);
 
-        this.emailInput.addEventListener('input', () => events.emit('buyer:change', { email: this.emailInput.value }));
-        this.phoneInput.addEventListener('input', () => events.emit('buyer:change', { phone: this.phoneInput.value }));
+        this.emailInput.addEventListener('input', () => this.events.emit('buyer:change', { email: this.emailInput.value }));
+        this.phoneInput.addEventListener('input', () => this.events.emit('buyer:change', { phone: this.phoneInput.value }));
     }
 
     set email(value: string) {

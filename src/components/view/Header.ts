@@ -1,13 +1,14 @@
 import { Component } from '../base/Component';
 import type { IEvents } from '../base/Events';
+import type { IHeaderState } from '../../types';
 import { ensureElement } from '../../utils/utils';
 
-export class Header extends Component<{ counter: number }> {
+export class Header extends Component<IHeaderState> {
     private readonly statusElement = document.createElement('span');
     private readonly basketButton: HTMLButtonElement;
     private readonly counterElement: HTMLElement;
 
-    constructor(container: HTMLElement, events: IEvents) {
+    constructor(container: HTMLElement, protected readonly events: IEvents) {
         super(container);
         this.basketButton = ensureElement<HTMLButtonElement>('.header__basket', container);
         this.counterElement = ensureElement<HTMLElement>('.header__basket-counter', container);
@@ -15,7 +16,7 @@ export class Header extends Component<{ counter: number }> {
         this.statusElement.setAttribute('role', 'status');
         this.basketButton.before(this.statusElement);
         this.basketButton.addEventListener('click', () => {
-            events.emit('basket:open');
+            this.events.emit('basket:open');
         });
     }
 

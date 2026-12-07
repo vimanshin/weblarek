@@ -45,9 +45,32 @@ export interface IOrderResponse {
 
 export type TCardData = Pick<IProduct, 'title' | 'price'>;
 export type TCatalogCardData = TCardData & Pick<IProduct, 'image' | 'category'>;
-export type TPreviewAction = 'buy' | 'remove' | 'unavailable';
-export type TPreviewCardData = TCatalogCardData & Pick<IProduct, 'description'> & { action: TPreviewAction };
+export type TPreviewCardData = TCatalogCardData & Pick<IProduct, 'description'> & {
+    buttonText: string;
+    buttonDisabled: boolean;
+};
 export type TBasketCardData = TCardData & { index: number };
+
+export interface IHeaderState {
+    counter: number;
+    status: string;
+}
+
+export interface IGalleryState {
+    catalog: HTMLElement[];
+}
+
+export interface IBasketState {
+    items: HTMLElement[];
+    total: number;
+    checkoutDisabled: boolean;
+}
+
+export interface IModalState {
+    content: HTMLElement;
+    pendingMessage: string;
+    locked: boolean;
+}
 
 export interface IFormState {
     errors: string;
