@@ -16,7 +16,7 @@ export abstract class Card<T extends TCardData> extends Component<T> {
         this.titleElement.textContent = value;
     }
 
-    set price(value: number | null) {
-        this.priceElement.textContent = value === null ? 'Бесценно' : `${value} синапсов`;
+    set price(value: string) {
+        this.priceElement.textContent = value;
     }
 }

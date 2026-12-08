@@ -29,6 +29,6 @@ export class OrderForm extends Form<TOrderFormData> {
     }
 
     protected onSubmit(): void {
-        this.events.emit('order:next');
+        this.events.emit('order-form:submit');
     }
 }

@@ -334,10 +334,10 @@ VITE_API_ORIGIN=https://larek.ffapi.ru
 ### Карточка товара: общий родитель `Card<T>`
 
 У трёх шаблонов совпадают название и цена, но не изображение и не назначение клика.
-`Card<T>` наследует `Component<T>`; входы каждого наследника включают `Pick<IProduct, 'title' | 'price'>`.
+`Card<T>` наследует `Component<T>`. Общие входы карточек описывает `TCardData`: название товара и готовая строка цены.
 Защищённый `constructor(container: HTMLElement)` сохраняет ссылки на `.card__title` и `.card__price`
-(оба — `HTMLElement`). Сеттер `title: string` выводит название, `price: number | null` — цену в синапсах
-или «Бесценно» при `null`. Ноль отображается как цена, а не как отсутствие цены.
+(оба — `HTMLElement`). Сеттеры `title: string` и `price: string` записывают полученный текст в `textContent`.
+В `main.ts` презентер использует одну функцию `formatPrice` для каталога, просмотра и строк корзины: `null` даёт «Бесценно», а ноль — «0 синапсов». В модели цена остаётся числом или `null`.
 
 Только карточки списков (`CatalogCard` и `BasketCard`) принимают `constructor(container: HTMLElement, onClick: () => void)`: переданный обработчик связывает действие с ID конкретного товара. `PreviewCard` получает брокер и не привязывает клик к ID. Ни одна карточка не хранит `IProduct`, не читает ID из DOM и не меняет модель корзины.
 
@@ -354,7 +354,7 @@ VITE_API_ORIGIN=https://larek.ffapi.ru
 - **Корень:** `.card_full` из `#card-preview`. Поля: `.card__image` — `HTMLImageElement`,
   `.card__category` и `.card__text` — `HTMLElement`, `.card__button` — `HTMLButtonElement`.
 - **Конструктор:** `constructor(container: HTMLElement, protected readonly events: IEvents)`. Презентер создаёт карточку один раз при запуске, рядом с шапкой и модальным окном, а не в обработчике выбора товара.
-- **Входы (`TPreviewCardData`):** название, цена, `image: string`, `category: string` (также через `categoryMap`), `description: string`, `buttonText: string` и `buttonDisabled: boolean`. Подпись и доступность передаются через `render` независимо: изменение текста не блокирует кнопку. Для `price === null` презентер передаёт «Недоступно» и отключает кнопку; для товара с ценой — «Удалить из корзины» или «Купить» по состоянию корзины. Нулевая цена допускает покупку.
+- **Входы (`TPreviewCardData`):** название, цена, `image: string`, `category: string` (также через `categoryMap`), `description: string`, `buttonText: string` и `buttonDisabled: boolean`. Подпись и доступность передаются через `render` независимо: изменение текста не блокирует кнопку. Если у самого товара `price === null`, презентер передаёт «Недоступно» и отключает кнопку; для товара с ценой — «Удалить из корзины» или «Купить» по состоянию корзины. Нулевая цена допускает покупку.
 - **Действие:** клик доступной кнопки публикует `preview:action` без данных. Карточка не выбирает между покупкой и удалением; это решает презентер в момент клика.
 
 #### Строка корзины — `BasketCard`
@@ -362,7 +362,7 @@ VITE_API_ORIGIN=https://larek.ffapi.ru
 - **Корень:** `li.basket__item` из `#card-basket`. Поля: `.basket__item-index` — `HTMLElement`,
   `.basket__item-delete` — `HTMLButtonElement`.
 - **Входы:** название, цена и `index: number` — порядковый номер начиная с единицы.
-- **Действие:** клик по кнопке удаления → `basket:remove` с `{ id: IProduct['id'] }`.
+- **Действие:** клик по кнопке удаления → `basket-card:action` с `{ id: IProduct['id'] }`.
   Удаление из списка оставляет корзину открытой. Удаляется товар по ID,
   а не по номеру строки: после удаления номера остальных строк изменятся.
 
@@ -374,7 +374,7 @@ VITE_API_ORIGIN=https://larek.ffapi.ru
 - **Поля:** `.basket__list` — `HTMLUListElement`, `.basket__price` — `HTMLElement`,
   `.basket__button` — `HTMLButtonElement`.
 - **Входы (`IBasketState`):** `items: HTMLElement[]` меняет только строки списка; при пустом массиве появляется «Корзина пуста». `total: number` показывает переданную сумму, `checkoutDisabled: boolean` управляет кнопкой «Оформить». После удаления последнего товара презентер передаёт пустой список и `checkoutDisabled: true`. Для доступности важен `cart.getCount()`, а не сумма: корзина с товаром за ноль не пуста.
-- **Действие:** клик «Оформить» → `order:start` без данных. Открытие первой формы — задача презентера.
+- **Действие:** клик «Оформить» → `basket:checkout` без данных. Открытие первой формы — задача презентера.
 
 ### Форма: общий родитель `Form<T>`
 
@@ -397,7 +397,7 @@ VITE_API_ORIGIN=https://larek.ffapi.ru
   Кнопка выбранной оплаты получает `button_alt-active`; при `null` обе кнопки не выделены.
   «Далее» доступна, когда выбран способ оплаты и адрес заполнен. Для этого шага почта и телефон не нужны.
 - **Действия:** клик по способу оплаты → `buyer:change` с `{ payment: TPayment }`;
-  ввод адреса → `buyer:change` с `{ address: string }`. `onSubmit()` → `order:next` без данных.
+  ввод адреса → `buyer:change` с `{ address: string }`. `onSubmit()` → `order-form:submit` без данных.
 
 #### Контакты — `ContactsForm`
 
@@ -446,9 +446,9 @@ VITE_API_ORIGIN=https://larek.ffapi.ru
 | `modal:close` | `Modal`: клик по крестику или непосредственно по фону | Без данных |
 | `success:close` | `OrderSuccess`: клик «За новыми покупками!» | Без данных |
 | `preview:action` | `PreviewCard`: клик по доступной кнопке подробной карточки | Без данных |
-| `order:start` | `Basket`: клик по доступной кнопке «Оформить» | Без данных |
+| `basket:checkout` | `Basket`: клик по доступной кнопке «Оформить» | Без данных |
 | `buyer:change` | `OrderForm`: выбор оплаты или ввод адреса; `ContactsForm`: ввод почты или телефона | Только изменённое поле: `{ payment: 'card' \| 'cash' }`, `{ address: string }`, `{ email: string }` или `{ phone: string }` |
-| `order:next` | `OrderForm`: отправка формы при доступной кнопке «Далее» | Без данных |
+| `order-form:submit` | `OrderForm`: отправка формы при доступной кнопке «Далее» | Без данных |
 | `order:submit` | `ContactsForm`: отправка формы при доступной кнопке «Оплатить» | Без данных; это запрос на оформление, не ответ сервера |
 
 ### Действия карточек списков через `onClick`
@@ -458,7 +458,7 @@ VITE_API_ORIGIN=https://larek.ffapi.ru
 | Событие обработчика | Источник и момент | Данные |
 | --- | --- | --- |
 | `product:select` | `CatalogCard`: клик по корню карточки | `{ id: IProduct['id'] }` |
-| `basket:remove` | `BasketCard`: клик по кнопке удаления строки | `{ id: IProduct['id'] }` |
+| `basket-card:action` | `BasketCard`: клик по кнопке удаления строки | `{ id: IProduct['id'] }` |
 
 ## Презентер
 
@@ -477,7 +477,7 @@ const webLarekApi = new WebLarekApi(api);
 
 **Изменение корзины.** При `preview:action` презентер снова читает `catalog.getSelectedItem()`. Если выбора нет, цена равна `null` или `submission.isPending()` возвращает `true`, он ничего не меняет. Иначе он проверяет `cart.hasItem(item.id)`: удаляет товар через `cart.removeItem(item.id)` или добавляет через `cart.addItem(item)`, затем закрывает окно. По `cart:items-changed` он обновляет `header.render({ counter: cart.getCount() })` и `basket.render({ items: rows, total: cart.getTotal(), checkoutDisabled: cart.getCount() === 0 })`. Обновление само по себе не открывает окно.
 
-**Оформление.** Обе формы используют одну модель `Buyer`. При вводе презентер сохраняет только изменённое поле. По `buyer:data-changed` он сбрасывает ошибку отправки через `submission.clearError()` и обновляет данные и ошибки форм. Перед POST он проверяет все поля и состав корзины, затем вызывает `submission.start()`. В `submitOrder()` уходят данные покупателя, ID товаров и сумма из `Cart`.
+**Оформление.** При запуске `renderForms()` заполняет обе формы из модели `Buyer` и задаёт начальные ошибки и доступность кнопок. При `basket:checkout` и `order-form:submit` презентер проверяет условия перехода и открывает нужную форму без повторной записи полей. При вводе презентер сохраняет только изменённое поле. По `buyer:data-changed` он сбрасывает ошибку отправки через `submission.clearError()` и обновляет данные и ошибки форм. Перед POST он проверяет все поля и состав корзины, затем вызывает `submission.start()`. В `submitOrder()` уходят данные покупателя, ID товаров и сумма из `Cart`.
 
 **Ожидание.** На `submission:changed` презентер читает `submission.isPending()` и `submission.getError()`. Он передаёт статус через `header.render({ status })`, сообщение и блокировку через `modal.render({ pendingMessage, locked })`, а ошибку — через `contactsForm.render({ errors })`, без повторного заполнения полей. Во время POST в шапке и открытом окне видно «Заказ отправляется…». Можно закрыть окно, просмотреть другой товар или корзину. Блокировка действует и на новый экран: обработчики изменений корзины и покупателя, переходов оформления и повторной отправки проверяют ту же модель `OrderSubmission`.
 

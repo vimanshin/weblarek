@@ -43,7 +43,7 @@ export interface IOrderResponse {
     total: number;
 }
 
-export type TCardData = Pick<IProduct, 'title' | 'price'>;
+export type TCardData = Pick<IProduct, 'title'> & { price: string };
 export type TCatalogCardData = TCardData & Pick<IProduct, 'image' | 'category'>;
 export type TPreviewCardData = TCatalogCardData & Pick<IProduct, 'description'> & {
     buttonText: string;

@@ -13,7 +13,7 @@ export class Basket extends Component<IBasketState> {
         this.list = ensureElement<HTMLUListElement>('.basket__list', container);
         this.totalElement = ensureElement('.basket__price', container);
         this.orderButton = ensureElement<HTMLButtonElement>('.basket__button', container);
-        this.orderButton.addEventListener('click', () => this.events.emit('order:start'));
+        this.orderButton.addEventListener('click', () => this.events.emit('basket:checkout'));
     }
 
     set items(rows: HTMLElement[]) {

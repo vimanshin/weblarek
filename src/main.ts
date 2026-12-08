@@ -37,10 +37,14 @@ const gallery = new Gallery(ensureElement('.gallery'));
 const preview = new PreviewCard(cloneTemplate('#card-preview'), events);
 const success = new OrderSuccess(cloneTemplate('#success'), events);
 
+function formatPrice(price: number | null): string {
+    return price === null ? 'Бесценно' : `${price} синапсов`;
+}
+
 events.on('catalog:items-changed', () => {
     const cards = catalog.getItems().map(({ id, title, price, category, image }) => {
         const card = new CatalogCard(cloneTemplate('#card-catalog'), () => events.emit('product:select', { id }));
-        return card.render({ title, price, category, image: CDN_URL + image });
+        return card.render({ title, price: formatPrice(price), category, image: CDN_URL + image });
     });
     gallery.render({ catalog: cards });
 });
@@ -64,7 +68,7 @@ events.on('catalog:selection-changed', () => {
     const { id, title, price, category, image, description } = item;
     const buttonText = price === null ? 'Недоступно' : cart.hasItem(id) ? 'Удалить из корзины' : 'Купить';
     openModal(preview.render({
-        title, price, category, image: CDN_URL + image, description, buttonText, buttonDisabled: price === null,
+        title, price: formatPrice(price), category, image: CDN_URL + image, description, buttonText, buttonDisabled: price === null,
     }));
 });
 
@@ -76,14 +80,14 @@ events.on('preview:action', () => {
     modal.close();
 });
 
-events.on<ProductId>('basket:remove', ({ id }) => {
+events.on<ProductId>('basket-card:action', ({ id }) => {
     if (!submission.isPending()) cart.removeItem(id);
 });
 
 function renderCart(): void {
     const rows = cart.getItems().map(({ id, title, price }, index) => {
-        const card = new BasketCard(cloneTemplate('#card-basket'), () => events.emit('basket:remove', { id }));
-        return card.render({ title, price, index: index + 1 });
+        const card = new BasketCard(cloneTemplate('#card-basket'), () => events.emit('basket-card:action', { id }));
+        return card.render({ title, price: formatPrice(price), index: index + 1 });
     });
     const count = cart.getCount();
     header.render({ counter: count });
@@ -128,15 +132,15 @@ events.on('buyer:data-changed', () => {
     submission.clearError();
     renderForms();
 });
-events.on('order:start', () => {
+renderForms();
+
+events.on('basket:checkout', () => {
     if (submission.isPending() || cart.getCount() === 0) return;
-    renderForms();
     openModal(orderForm.render());
 });
-events.on('order:next', () => {
+events.on('order-form:submit', () => {
     const errors = buyer.validate();
     if (submission.isPending() || errors.payment || errors.address || cart.getCount() === 0) return;
-    renderForms();
     openModal(contactsForm.render());
 });
 
