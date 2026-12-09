@@ -35,30 +35,4 @@
       color: color.adjust($primaryLight, $lightness: 23%);
     }
   }
-
-  @include mixins.large-screen {
-    max-width: 1114px;
-    min-height: min(642px, 60vh);
-    justify-content: space-between;
-
-    .order { margin-bottom: 0; }
-    &__input {
-      height: 75px;
-      padding-inline: 2.5rem;
-      border-color: $secondary;
-      border-radius: 1rem;
-      font-size: 1.5rem;
-    }
-    &__errors { font-size: 1.5rem; line-height: 1.75rem; }
-    .modal__actions { gap: $defaultPadding; }
-    .order__button { min-width: 188px; }
-    &[name='contacts'] button[type='submit'] { min-width: 249px; }
-  }
-
-  @media (max-height: 44em), (max-width: 44em) {
-    .order { gap: 1rem; margin-bottom: 0; }
-    .order__field { gap: 0.5rem; }
-    .order__buttons { flex-wrap: wrap; gap: 0.5rem; }
-    .button, &__input { padding: 0.6rem 1rem; }
-  }
 }

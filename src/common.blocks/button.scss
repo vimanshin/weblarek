@@ -17,15 +17,4 @@
     @include mixins.button(white, $primaryLight, $primaryLight);
     border: $hoverBorder;
   }
-
-  @include mixins.large-screen {
-    box-sizing: border-box;
-    padding: 0.9rem 2rem;
-    min-height: 75px;
-    font-size: 1.5rem;
-    line-height: 1.75rem;
-    border-radius: 1rem;
-
-    &_alt { min-width: 316px; }
-  }
 }

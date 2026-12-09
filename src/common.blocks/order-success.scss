@@ -18,13 +18,4 @@
   &__close {
     margin-top: 2rem;
   }
-
-  @include mixins.large-screen {
-    min-height: min(642px, 60vh);
-    gap: 0;
-
-    &__title { margin: 1.5rem 0 0.5rem; font-size: 3rem; line-height: 3.5rem; font-weight: 500; }
-    &__description { margin: 0; font-size: 1.6rem; line-height: 1.9rem; }
-    &__close { min-width: 420px; margin-top: 3.5rem; }
-  }
 }

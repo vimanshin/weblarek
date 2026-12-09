@@ -7,8 +7,6 @@
 
   &__container {
     @include mixins.container(45px,45px);
-    width: calc(100% - 2rem);
-    padding-inline: 0;
     @include mixins.flex(row);
     align-items: center;
     justify-content: space-between;

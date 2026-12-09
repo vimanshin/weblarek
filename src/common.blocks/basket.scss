@@ -46,16 +46,4 @@
       margin-left: 4rem;
     }
   }
-
-  @include mixins.large-screen {
-    height: min(642px, 60vh);
-    gap: 1.5rem;
-    &:has(.basket__list:empty) { height: auto; }
-    &__list { min-height: 0; padding-right: 0; }
-    &__item { padding: 0 0 1.5rem; align-items: baseline; }
-    &__item + &__item { margin-top: 1.5rem; }
-    &__item .card__title { font-size: 3rem; line-height: 3.5rem; }
-    &__button { min-width: 249px; }
-    &__price { font-size: 1.5rem; }
-  }
 }

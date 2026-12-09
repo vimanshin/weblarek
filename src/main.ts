@@ -74,7 +74,7 @@ events.on('catalog:selection-changed', () => {
 
 events.on('preview:action', () => {
     const item = catalog.getSelectedItem();
-    if (submission.isPending() || !item || item.price === null) return;
+    if (submission.isPending() || !item) return;
     if (cart.hasItem(item.id)) cart.removeItem(item.id);
     else cart.addItem(item);
     modal.close();
@@ -135,12 +135,11 @@ events.on('buyer:data-changed', () => {
 renderForms();
 
 events.on('basket:checkout', () => {
-    if (submission.isPending() || cart.getCount() === 0) return;
+    if (submission.isPending()) return;
     openModal(orderForm.render());
 });
 events.on('order-form:submit', () => {
-    const errors = buyer.validate();
-    if (submission.isPending() || errors.payment || errors.address || cart.getCount() === 0) return;
+    if (submission.isPending()) return;
     openModal(contactsForm.render());
 });
 
